@@ -373,7 +373,6 @@ final class StockService {
         switch state {
         case "PRE": return "Pre-Market"
         case "POST": return "After-Hours"
-        case "PREPRE", "POSTPOST": return marketDataSource == .tiingo ? "Overnight 24×5" : "Overnight"
         default: return nil
         }
     }

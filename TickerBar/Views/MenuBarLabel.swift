@@ -46,8 +46,8 @@ struct MenuBarLabel: View {
         let arrowFont = NSFont.systemFont(ofSize: 6 * scale, weight: .regular)
         let percentFont = NSFont.monospacedDigitSystemFont(ofSize: 7 * scale, weight: .regular)
 
-        // Build line 1: symbol and the Tiingo extended-session indicator.
-        let line1 = NSAttributedString(string: displayName + sessionSuffix(quote.session), attributes: [
+        // Build line 1: symbol
+        let line1 = NSAttributedString(string: displayName, attributes: [
             .font: symbolFont,
             .foregroundColor: textColor
         ])
@@ -122,7 +122,7 @@ struct MenuBarLabel: View {
         let percentFont = NSFont.monospacedDigitSystemFont(ofSize: size * 0.9, weight: .regular)
 
         let str = NSMutableAttributedString()
-        str.append(NSAttributedString(string: displayName + sessionSuffix(quote.session), attributes: [
+        str.append(NSAttributedString(string: displayName, attributes: [
             .font: symbolFont,
             .foregroundColor: textColor
         ]))
@@ -161,19 +161,8 @@ struct MenuBarLabel: View {
 
     private func accessibilityTitle(_ stock: StockItem) -> String {
         let quote = stock.displayQuote(includeExtendedHours: service.effectiveExtendedHoursEnabled)
-        let session = service.marketDataSource == .tiingo ? service.extendedSessionTitle : nil
         let price = "\(stock.currencySymbol)\(String(format: "%.2f", quote.price))"
-        return [service.displayName(for: stock.symbol), price, session].compactMap { $0 }.joined(separator: ", ")
-    }
-
-    private func sessionSuffix(_ session: StockItem.DisplayQuote.Session) -> String {
-        guard service.marketDataSource == .tiingo else { return "" }
-        switch session {
-        case .regular: return ""
-        case .preMarket: return " · Pre"
-        case .postMarket: return " · After"
-        case .overnight: return " · 24×5"
-        }
+        return "\(service.displayName(for: stock.symbol)), \(price)"
     }
 
     // The menu bar's appearance follows the wallpaper, not the system Light/Dark

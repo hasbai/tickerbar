@@ -941,7 +941,7 @@ final class StockServiceTests: XCTestCase {
         service.refreshInterval = 120
         XCTAssertFalse(service.anyRegularMarketOpen)
         XCTAssertTrue(service.anyMarketActive)
-        XCTAssertEqual(service.extendedSessionTitle, "Overnight 24×5")
+        XCTAssertNil(service.extendedSessionTitle)
         XCTAssertEqual(service.refreshCadence, 120)
         service.advanceDisplay()
         XCTAssertEqual(service.currentDisplayStock?.symbol, "B")
@@ -997,7 +997,7 @@ final class StockServiceTests: XCTestCase {
         service.stocks = [stock("AAPL", price: 100)]
         let cases: [(Int, StockItem.DisplayQuote.Session, String?)] = [
             (4, .preMarket, "Pre-Market"), (10, .regular, nil),
-            (16, .postMarket, "After-Hours"), (20, .overnight, "Overnight 24×5")
+            (16, .postMarket, "After-Hours"), (20, .overnight, nil)
         ]
         for (hour, expected, title) in cases {
             let at = date(tz: "America/New_York", year: 2026, month: 12, day: 7, hour: hour)

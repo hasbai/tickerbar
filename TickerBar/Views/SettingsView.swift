@@ -92,7 +92,7 @@ struct SettingsView: View {
                 set: { service.extendedHoursEnabled = $0 }
             ))
             .disabled(service.marketDataSource == .tiingo)
-            .help("Use pre-market, after-hours, and overnight quotes when available")
+            .help("Use extended-hours quotes when available")
             .onChange(of: service.extendedHoursEnabled) {
                 Task { await service.fetchAllQuotes() }
             }
@@ -184,10 +184,10 @@ struct SettingsView: View {
                     .textFieldStyle(.roundedBorder)
                 Link("Get free key", destination: URL(string: "https://www.tiingo.com/account/api/token")!)
             }
-            Toggle("Live 24×5 WebSocket stream", isOn: $service.tiingoStreamingEnabled)
+            Toggle("Live WebSocket stream", isOn: $service.tiingoStreamingEnabled)
 
             let status: (String, Color) = switch service.streamState {
-            case .connected: ("Live 24×5", .green)
+            case .connected: ("Live", .green)
             case .connecting: ("Connecting…", .orange)
             case .disconnected: ("REST polling", .gray)
             }
@@ -198,7 +198,7 @@ struct SettingsView: View {
             }
             .font(.caption)
 
-            Text("Free Starter: 24×5 US stocks, 50 REST req/hr")
+            Text("Free Starter: US stocks, 50 REST req/hr")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             if let error = service.streamErrorMessage {

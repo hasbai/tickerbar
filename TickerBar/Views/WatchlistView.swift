@@ -39,14 +39,12 @@ struct WatchlistView: View {
                     HStack(spacing: 4) {
                         if service.streamState == .connected {
                             Circle().fill(.green).frame(width: 6, height: 6)
-                            Text("24×5")
-                        } else {
-                            Text("Tiingo")
                         }
+                        Text("Tiingo")
                     }
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel(service.streamState == .connected ? "Tiingo live 24×5" : "Tiingo")
+                    .accessibilityLabel(service.streamState == .connected ? "Tiingo live" : "Tiingo")
                 }
                 if service.isLoading {
                     ProgressView()
@@ -66,15 +64,27 @@ struct WatchlistView: View {
 
             // Market status
             if !service.anyRegularMarketOpen {
-                HStack {
-                    Image(systemName: service.extendedSessionTitle == nil ? "moon.fill" : "moon.stars.fill")
-                        .foregroundStyle(.secondary)
-                    Text(service.extendedSessionTitle ?? "Markets Closed")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                if let sessionTitle = service.extendedSessionTitle {
+                    HStack {
+                        Image(systemName: "moon.stars.fill")
+                            .foregroundStyle(.secondary)
+                        Text(sessionTitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 4)
+                } else if !service.anyMarketActive {
+                    HStack {
+                        Image(systemName: "moon.fill")
+                            .foregroundStyle(.secondary)
+                        Text("Markets Closed")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 4)
                 }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 4)
             }
 
             // Error
@@ -710,10 +720,6 @@ struct StockRowView: View {
         if let pmPrice = stock.displayPreMarketPrice, let pmChange = stock.displayPreMarketChange {
             lines.append("Pre-Market: \(cs)\(String(format: "%.2f", pmPrice)) (\(String(format: "%+.2f", pmChange)))")
         }
-        let overnightQuote = stock.displayQuote(includeExtendedHours: true)
-        if overnightQuote.session == .overnight {
-            lines.append("Overnight: \(cs)\(String(format: "%.2f", overnightQuote.price)) (\(String(format: "%+.2f", overnightQuote.change)))")
-        }
         for lot in lots {
             let value = stock.displayPrice * lot.shares
             if let cost = lot.costBasis {
@@ -734,7 +740,6 @@ struct StockRowView: View {
     private var hasMarketDetail: Bool {
         stock.displayDayHigh != nil || stock.display52WeekHigh != nil
             || stock.displayPostMarketPrice != nil || stock.displayPreMarketPrice != nil
-            || stock.displayExtendedMarketPrice != nil
     }
 
     private var hasDetail: Bool {
@@ -832,10 +837,6 @@ struct StockRowView: View {
             }
             if let pm = stock.displayPreMarketPrice, let pmc = stock.displayPreMarketChange {
                 detailRow("Pre-market", "\(cs)\(fmt(pm)) (\(fmtSigned(pmc)))")
-            }
-            let overnightQuote = stock.displayQuote(includeExtendedHours: true)
-            if overnightQuote.session == .overnight {
-                detailRow("Overnight", "\(cs)\(fmt(overnightQuote.price)) (\(fmtSigned(overnightQuote.change)))")
             }
             if hasMarketDetail && !lots.isEmpty {
                 Divider()

@@ -8,7 +8,7 @@ enum MarketDataSource: String, Codable, CaseIterable, Sendable {
     var displayName: String {
         switch self {
         case .yahoo: "Yahoo Finance"
-        case .tiingo: "Tiingo (24×5)"
+        case .tiingo: "Tiingo"
         }
     }
 }
