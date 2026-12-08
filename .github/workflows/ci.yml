@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -46,3 +47,28 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Build Release app (ad-hoc)
+        run: |
+          xcodebuild -project TickerBar.xcodeproj \
+            -scheme TickerBar \
+            -configuration Release \
+            -destination 'platform=macOS' \
+            -derivedDataPath build/ci-release \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            ENABLE_HARDENED_RUNTIME=NO \
+            build
+          mkdir -p dist
+          ditto -c -k --keepParent \
+            build/ci-release/Build/Products/Release/TickerBar.app \
+            dist/TickerBar.app.zip
+
+      - name: Upload TickerBar.app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TickerBar-macOS
+          path: dist/TickerBar.app.zip
+          if-no-files-found: error

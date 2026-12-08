@@ -35,6 +35,19 @@ struct WatchlistView: View {
                         .foregroundStyle(.tertiary)
                 }
                 Spacer()
+                if service.marketDataSource == .tiingo {
+                    HStack(spacing: 4) {
+                        if service.streamState == .connected {
+                            Circle().fill(.green).frame(width: 6, height: 6)
+                            Text("24×5")
+                        } else {
+                            Text("Tiingo")
+                        }
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(service.streamState == .connected ? "Tiingo live 24×5" : "Tiingo")
+                }
                 if service.isLoading {
                     ProgressView()
                         .controlSize(.small)
@@ -54,9 +67,9 @@ struct WatchlistView: View {
             // Market status
             if !service.anyRegularMarketOpen {
                 HStack {
-                    Image(systemName: "moon.fill")
+                    Image(systemName: service.extendedSessionTitle == nil ? "moon.fill" : "moon.stars.fill")
                         .foregroundStyle(.secondary)
-                    Text("Markets Closed")
+                    Text(service.extendedSessionTitle ?? "Markets Closed")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -97,7 +110,7 @@ struct WatchlistView: View {
                     StockRowView(
                         stock: stock,
                         displayName: service.displayName(for: stock.symbol),
-                        includeExtendedHours: service.extendedHoursEnabled,
+                        includeExtendedHours: service.effectiveExtendedHoursEnabled,
                         hasAlert: !service.alertsForSymbol(stock.symbol).isEmpty,
                         lots: service.lots(for: stock.symbol)
                     )
